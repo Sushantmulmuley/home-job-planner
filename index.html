@@ -76,6 +76,7 @@ const DONE = ["Home cleaning","Bathroom cleaning","Kitchen cleaning","Sofa and c
 const dEl = document.getElementById("done");
 dEl.innerHTML = DONE.map(d=>`<label><input type="checkbox" value="${d}"><span>${d}</span></label>`).join("")+
   `<label><input type="checkbox" value="__none"><span>None of these</span></label>`;
+const TRIG = {season:"the season",festival_or_event:"a festival or event",time_since_last_job:"time since your last job",household_type:"your household"};
 const state = {items:[], answers:{}};
 const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 document.getElementById("f").addEventListener("submit", async e=>{
@@ -100,7 +101,7 @@ function render(){
   const c = document.getElementById("cards");
   if(!state.items.length){ c.innerHTML = '<p class="warn">Nothing to show right now. Please try again.</p>'; }
   else c.innerHTML = state.items.map((it,i)=>`<div class="card"><h3>${esc(it.job)}</h3>
-    <p class="why">${esc(it.why)}</p><p class="skip">Skip it if: ${esc(it.skip_if)}</p>
+    <p class="why">${esc(it.why)}</p><p class="skip">Why now: ${esc(TRIG[it.trigger]||"Season")} · You can skip it if: ${esc(String(it.skip_if).replace(/^skip (it|this)?\s*(if|when)?\s*/i,"").replace(/^./,c=>c.toLowerCase()))}</p>
     <div class="acts" role="group" aria-label="Answer for ${esc(it.job)}">${OPTS.map(([k,t])=>`<button type="button" data-i="${i}" data-k="${k}" aria-pressed="${state.answers[i]===k}">${t}</button>`).join("")}</div></div>`).join("");
   const lab = {need:"I need this",no:"Not needed",done:"Already handled"};
   const lines = state.items.map((it,i)=>`${it.job}: ${state.answers[i]?lab[state.answers[i]]:"(no answer yet)"}`);
