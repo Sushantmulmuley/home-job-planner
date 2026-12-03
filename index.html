@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next 90 days: home job planner</title>
+<style>
+:root{--bg:#f7f5f0;--ink:#1d2330;--mute:#4b5565;--card:#fff;--line:#c9ced8;--accent:#0b5cad;--accent-ink:#fff;--warn:#8a4b00;--sel:#dbeafe}
+@media (prefers-color-scheme:dark){:root{--bg:#10151f;--ink:#eef1f6;--mute:#b4bccb;--card:#1a2130;--line:#3a4357;--accent:#7db7f5;--accent-ink:#0b1220;--warn:#f0b36b;--sel:#1e3a5f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 56px}
+h1{font-size:26px;line-height:1.25;margin:8px 0 6px}
+h2{font-size:18px;margin:0 0 10px}
+.lead{color:var(--mute);margin:0 0 18px}
+.note{border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--mute);font-size:15px;margin-bottom:18px}
+fieldset{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:0 0 14px;padding:14px}
+legend{font-weight:600;padding:0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{cursor:pointer}
+.chips input{position:absolute;opacity:0}
+.chips span{display:inline-block;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font-size:16px;background:var(--bg)}
+.chips input:checked+span{background:var(--sel);border-color:var(--accent);font-weight:600}
+.chips input:checked+span::before{content:"\2713  "}
+.chips input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1.5px solid var(--accent);padding:10px 16px;background:transparent;color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);font-weight:600}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 4px;font-size:18px}
+.why{margin:0 0 4px}.skip{margin:0 0 10px;color:var(--mute);font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.badge{display:inline-block;font-size:14px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--mute);margin-bottom:12px}
+.warn{color:var(--warn)}
+#summary{white-space:pre-wrap;background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:12px;font-size:15px}
+#out{margin-top:28px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Which home jobs might come up in the next 90 days?</h1>
+<p class="lead">Answer a few taps. You get a short list, and you decide what you need. Nothing here books anything.</p>
+<p class="note">An independent prototype, not an official Urban Company product. It does not book services, contact anyone, or use your account. It shows no prices or offers.</p>
+
+<form id="f">
+  <fieldset><legend>Where do you live?</legend><div class="chips" data-name="city" data-one="1">
+    <label><input type="radio" name="city" value="Mumbai / Thane / Navi Mumbai" required><span>Mumbai / Thane / Navi Mumbai</span></label>
+    <label><input type="radio" name="city" value="Delhi NCR"><span>Delhi NCR</span></label>
+    <label><input type="radio" name="city" value="Bengaluru"><span>Bengaluru</span></label>
+    <label><input type="radio" name="city" value="Another city"><span>Another city</span></label></div></fieldset>
+  <fieldset><legend>Your home</legend><div class="chips">
+    <label><input type="radio" name="home" value="Flat" required><span>Flat</span></label>
+    <label><input type="radio" name="home" value="Independent house"><span>Independent house</span></label></div></fieldset>
+  <fieldset><legend>Who lives there?</legend><div class="chips">
+    <label><input type="radio" name="lives" value="Live alone" required><span>I live alone</span></label>
+    <label><input type="radio" name="lives" value="With flatmates"><span>Flatmates</span></label>
+    <label><input type="radio" name="lives" value="With family"><span>Family</span></label></div></fieldset>
+  <fieldset><legend>Jobs done in the last 3 months (pick any)</legend><div class="chips" id="done"></div></fieldset>
+  <button class="primary" type="submit" id="go">Show my list</button>
+</form>
+
+<section id="out" class="hidden" aria-live="polite">
+  <h2>Your next 90 days</h2>
+  <div id="badge" class="badge"></div>
+  <div id="cards"></div>
+  <p class="skip">Tap an answer for each job. "Not needed" is always fine.</p>
+  <h2>Your answers</h2>
+  <div id="summary"></div>
+  <p><button id="copy" type="button">Copy my answers</button> <span id="copied" class="skip"></span></p>
+</section>
+</main>
+<script>
+const DONE = ["Home cleaning","Bathroom cleaning","Kitchen cleaning","Sofa and carpet cleaning","AC service or repair","Salon or grooming at home","Painting","Plumbing","Electrical","Appliance repair","Pest control","Water purifier service","Chimney cleaning","Geyser service"];
+const dEl = document.getElementById("done");
+dEl.innerHTML = DONE.map(d=>`<label><input type="checkbox" value="${d}"><span>${d}</span></label>`).join("")+
+  `<label><input type="checkbox" value="__none"><span>None of these</span></label>`;
+const state = {items:[], answers:{}};
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+document.getElementById("f").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const done = [...dEl.querySelectorAll("input:checked")].map(i=>i.value).filter(v=>v!=="__none");
+  const body = {city:fd.get("city"),home:fd.get("home"),lives:fd.get("lives"),done};
+  const go = document.getElementById("go"); go.disabled = true; go.textContent = "Working...";
+  let res;
+  try { const r = await fetch("/.netlify/functions/plan",{method:"POST",body:JSON.stringify(body)}); res = await r.json(); }
+  catch(_){ res = {source:"offline",items:[],rejected:[]}; }
+  go.disabled = false; go.textContent = "Show my list";
+  state.items = res.items||[]; state.answers = {};
+  const n = (res.rejected||[]).length;
+  const label = res.source==="ai" ? "Made by AI, then checked by rules" : res.source==="fallback" ? "Seasonal list (AI was not used)" : "Could not reach the server";
+  document.getElementById("badge").textContent = label + (n? ` · ${n} suggestion${n>1?"s":""} removed by the checks`:"");
+  render(); document.getElementById("out").classList.remove("hidden");
+  document.getElementById("out").scrollIntoView({behavior:"smooth"});
+});
+const OPTS = [["need","I need this"],["no","Not needed"],["done","Already handled"]];
+function render(){
+  const c = document.getElementById("cards");
+  if(!state.items.length){ c.innerHTML = '<p class="warn">Nothing to show right now. Please try again.</p>'; }
+  else c.innerHTML = state.items.map((it,i)=>`<div class="card"><h3>${esc(it.job)}</h3>
+    <p class="why">${esc(it.why)}</p><p class="skip">Skip it if: ${esc(it.skip_if)}</p>
+    <div class="acts" role="group" aria-label="Answer for ${esc(it.job)}">${OPTS.map(([k,t])=>`<button type="button" data-i="${i}" data-k="${k}" aria-pressed="${state.answers[i]===k}">${t}</button>`).join("")}</div></div>`).join("");
+  const lab = {need:"I need this",no:"Not needed",done:"Already handled"};
+  const lines = state.items.map((it,i)=>`${it.job}: ${state.answers[i]?lab[state.answers[i]]:"(no answer yet)"}`);
+  const cnt = k=>Object.values(state.answers).filter(v=>v===k).length;
+  document.getElementById("summary").textContent = lines.join("\n") + (state.items.length?`\n\nNeeded: ${cnt("need")} · Not needed: ${cnt("no")} · Already handled: ${cnt("done")}`:"");
+}
+document.getElementById("cards").addEventListener("click",e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  state.answers[b.dataset.i] = b.dataset.k; render();
+  const nb = document.querySelector(`#cards button[data-i="${b.dataset.i}"][data-k="${b.dataset.k}"]`); if(nb) nb.focus();
+});
+document.getElementById("copy").addEventListener("click",async()=>{
+  const t = document.getElementById("summary").textContent;
+  try{ await navigator.clipboard.writeText(t); document.getElementById("copied").textContent="Copied."; }
+  catch(_){ document.getElementById("copied").textContent="Select the text above and copy it."; }
+});
+</script>
+</body>
+</html>
