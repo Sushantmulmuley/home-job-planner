@@ -1,7 +1,7 @@
 const h=require("./netlify/functions/plan").handler;const a=require("assert");
 (async()=>{
  process.env.GEMINI_API_KEY="x";
- global.fetch=async()=>({ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify([{job:"Geyser service",why:"Cold months ahead.",skip_if:"Serviced last year."},{job:"Spa day",why:"x",skip_if:"y"}])}]}}]})});
+ global.fetch=async()=>({ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify([{job:"Geyser service",why:"Cold months ahead.",skip_if:"Serviced last year.",trigger:"season"},{job:"Spa day",why:"x",skip_if:"y"}])}]}}]})});
  let r=JSON.parse((await h({httpMethod:"POST",body:JSON.stringify({city:"Delhi NCR",done:[]})})).body);
  a.strictEqual(r.source,"ai");a.strictEqual(r.items.length,1);a.strictEqual(r.rejected.length,1);
  global.fetch=async()=>({ok:false,status:429});
