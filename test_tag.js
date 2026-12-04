@@ -1,0 +1,12 @@
+const T=require("./netlify/functions/taglib"),a=require("assert");
+const txt="Worst service. Stopped using it, going local from now on.";
+let v=T.validateTag({primary_theme:"professional_quality",repeat_signal:"lost",journey_stage:"after_service",problem_described:"yes",quote:"Stopped using it"},txt);
+a.ok(v.ok&&v.tags.repeat_signal==="lost"&&v.checks.length===0);
+v=T.validateTag({primary_theme:"professional_quality",repeat_signal:"lost",journey_stage:"after_service",problem_described:"yes",quote:""},txt);
+a.strictEqual(v.tags.repeat_signal,"at_risk");a.ok(v.checks[0].includes("Changed"));
+v=T.validateTag({primary_theme:"professional_quality",repeat_signal:"lost",journey_stage:"after_service",problem_described:"yes",quote:"I will never book again"},txt);
+a.strictEqual(v.tags.repeat_signal,"at_risk");a.strictEqual(v.tags.quote,"");
+v=T.validateTag({primary_theme:"bad_theme",repeat_signal:"none",journey_stage:"unclear",problem_described:"no"},txt);a.ok(!v.ok);
+v=T.validateTag({primary_theme:"positive_only",repeat_signal:"at_risk",journey_stage:"unclear",problem_described:"no"},txt);a.ok(v.checks.some(c=>c.startsWith("Flagged")));
+a.ok(T.cleanText("a b").words<4);a.strictEqual(T.cleanText("x ".repeat(2000)).text.length<=1000,true);
+console.log("tag ok");

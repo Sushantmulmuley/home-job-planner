@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discovery engine: why customers do not book again</title>
+<style>
+:root{--bg:#f7f5f0;--ink:#1d2330;--mute:#4b5565;--card:#fff;--line:#c9ced8;--accent:#0b5cad;--accent-ink:#fff;--bar:#0b5cad;--bar2:#b45309;--warn:#8a4b00;--sel:#dbeafe}
+@media (prefers-color-scheme:dark){:root{--bg:#10151f;--ink:#eef1f6;--mute:#b4bccb;--card:#1a2130;--line:#3a4357;--accent:#7db7f5;--accent-ink:#0b1220;--bar:#7db7f5;--bar2:#f0b36b;--warn:#f0b36b;--sel:#1e3a5f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 64px}
+h1{font-size:28px;line-height:1.2;margin:8px 0 8px}h2{font-size:21px;margin:34px 0 10px}h3{font-size:17px;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 14px}
+.note{border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--mute);font-size:15px}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px;margin:12px 0}
+textarea{width:100%;min-height:110px;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1.5px solid var(--accent);padding:9px 15px;background:transparent;color:var(--accent);margin:4px 6px 4px 0}
+button.primary{background:var(--accent);color:var(--accent-ink);font-weight:600}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}th{font-weight:600}
+td.n{text-align:right;white-space:nowrap}
+.bar{height:12px;border-radius:6px;background:var(--bar);min-width:2px}.bar.b2{background:var(--bar2)}
+.row{display:grid;grid-template-columns:minmax(120px,210px) 1fr 82px;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:2px 8px;margin:2px 4px 2px 0;font-size:15px}
+.warn{color:var(--warn)}.mute{color:var(--mute)}.small{font-size:15px}
+ol{padding-left:20px}li{margin:4px 0}
+.hidden{display:none}
+@media (max-width:560px){.row{grid-template-columns:1fr 70px}.row .bw{grid-column:1/3;order:3}}
+</style>
+</head>
+<body>
+<main>
+<h1>Why do customers not book again? A discovery engine over public reviews</h1>
+<p class="lead">It reads public customer reviews of a home-services app, labels each one with a fixed codebook, checks the AI's answers with rules, and reports what the public data can and cannot tell us.</p>
+<p class="note">An independent prototype for a case study, not an official Urban Company product. It reads only public reviews. It uses no logins, no app data and no names.</p>
+
+<h2>1. Try it on one review</h2>
+<div class="card">
+  <label for="t"><strong>Paste one public review</strong> (or write a sentence of your own). Nothing is stored.</label>
+  <textarea id="t" maxlength="1000" placeholder="Paste a review here"></textarea>
+  <div>
+    <button class="primary" id="go" type="button">Label it</button>
+    <button type="button" data-s="I booked AC servicing, the technician was on time and polite. Will book again next summer.">Sample sentence A</button>
+    <button type="button" data-s="Charged me for a booking I cancelled and nobody answers on chat. I have stopped using this app.">Sample sentence B</button>
+    <button type="button" data-s="Terrible support, you only get a bot. Everyone should avoid this.">Sample sentence C</button>
+  </div>
+  <p class="small mute">Sample sentences were written for testing. They are not real reviews.</p>
+  <div id="res" class="hidden" aria-live="polite"></div>
+</div>
+
+<h2>2. How the engine works</h2>
+<ol>
+  <li><strong>Collect</strong> public reviews only. Names and profile data are never saved; each review gets a hashed id.</li>
+  <li><strong>Codebook</strong>: four labels per review (theme, repeat signal, journey stage, problem described), each with fixed options.</li>
+  <li><strong>AI proposes</strong> the labels in batches. <strong>Code decides</strong>: an answer outside the codebook is rejected, and in the live demo above a "lost" or "will return" label needs a quote from the review.</li>
+  <li><strong>Golden set</strong>: 20 reviews labelled by hand, then compared with the AI.</li>
+  <li><strong>Bias check</strong>: results are always split by star rating, and compared with a survey where non-returners answer directly.</li>
+</ol>
+
+<h2>3. What it found</h2>
+<div id="found" class="mute">Loading findings…</div>
+
+<h2>4. How much to trust it</h2>
+<div class="card">
+  <h3>Agreement with hand labels (20 reviews)</h3>
+  <div id="gold"></div>
+  <p class="small">These are the raw numbers from before the author saw the AI's answers. The weakest label, repeat signal, is the one the AI gets wrong most: it reads strong anger as "lost" even when the writer never says they have stopped.</p>
+  <h3>Where the AI failed, and what we did</h3>
+  <ul class="small">
+    <li>Over-reads anger as "lost": the live demo now requires a quote from the review. The bulk run did not have this rule, so the "lost" share in section 3 is an upper bound.</li>
+    <li>Treats a customer asking whether a service exists in their area as neutral. A human labelled it at risk.</li>
+    <li>37 of 8,460 outputs (0.4%) were rejected because they were not valid codebook options.</li>
+  </ul>
+</div>
+
+<h2>5. What public data cannot tell us</h2>
+<div class="card small">
+  <p><strong>Loud reviewers are not typical customers.</strong> The app is listed at about 4.8 stars (as reported by third-party trackers; check the store listing), but half of the written reviews we collected are 1 star. Written reviews over-represent people with a strong, usually bad, experience.</p>
+  <p><strong>Customers who simply never came back leave no trace.</strong> Fewer than 1% of tagged reviews talk about the next job a household needed. Satisfied customers who drift away do not write about it. This stage can only be studied by asking customers directly, which is why the findings are paired with a small survey. Findings in both are stronger; findings only here are marked as such.</p>
+</div>
+
+<p class="small">See the tool built from these findings: <a href="/">Home job planner (prototype)</a>.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nice=s=>s.replace(/_/g," ");
+document.querySelectorAll("button[data-s]").forEach(b=>b.addEventListener("click",()=>{$("t").value=b.dataset.s;}));
+$("go").addEventListener("click",async()=>{
+  const r=$("res");r.classList.remove("hidden");r.innerHTML="Working…";$("go").disabled=true;
+  try{
+    const resp=await fetch("/.netlify/functions/tag",{method:"POST",body:JSON.stringify({text:$("t").value})});
+    const d=await resp.json();
+    if(d.error){r.innerHTML='<p class="warn">'+esc(d.error)+'</p>';}
+    else if(!d.accepted){r.innerHTML='<p class="warn"><strong>Rejected by the rules</strong> ('+esc(d.reason)+'). The AI gave an answer outside the codebook, so nothing is shown.</p>';}
+    else{const t=d.tags;
+      r.innerHTML='<p><span class="tag">Theme: '+esc(nice(t.primary_theme))+'</span><span class="tag">Repeat signal: '+esc(nice(t.repeat_signal))+'</span><span class="tag">Stage: '+esc(nice(t.journey_stage))+'</span><span class="tag">Problem described: '+esc(t.problem_described)+'</span></p>'+
+      (t.quote?'<p class="small">Evidence in the review: “'+esc(t.quote)+'”</p>':'<p class="small mute">No quote supports a statement about the writer\'s own future bookings.</p>')+
+      (d.checks.length?'<p class="small warn"><strong>Rules applied:</strong> '+d.checks.map(esc).join(" ")+'</p>':'<p class="small mute">No rule had to change the AI\'s answer.</p>');}
+  }catch(e){r.innerHTML='<p class="warn">Could not reach the server.</p>';}
+  $("go").disabled=false;
+});
+function bars(obj,max){return Object.entries(obj).map(([k,v])=>`<div class="row"><div>${esc(nice(k))}</div><div class="bw"><div class="bar" style="width:${Math.max(1,v[1]/(max||100)*100)}%"></div></div><div class="n">${v[0].toLocaleString()} (${v[1]}%)</div></div>`).join("");}
+fetch("data/findings.json").then(r=>r.json()).then(f=>{
+  const mix=Object.entries(f.rating_mix_pct).map(([s,p])=>`<div class="row"><div>${s} star</div><div class="bw"><div class="bar b2" style="width:${p}%"></div></div><div class="n">${p}%</div></div>`).join("");
+  const sig=["1","2","3","4","5"].map(r=>{const d=f.signal_by_rating[r];const g=k=>d[k]?d[k][1]:0;return `<tr><td>${r} star</td><td class="n">${g("lost")}%</td><td class="n">${g("at_risk")}%</td><td class="n">${g("none")}%</td><td class="n">${g("will_return")}%</td></tr>`}).join("");
+  $("found").innerHTML=`
+  <div class="card"><h3>Volume</h3><p>${f.collected.toLocaleString()} public Play Store reviews (${f.date_range[0]} to ${f.date_range[1]}). ${f.tagged_ok.toLocaleString()} labelled and accepted, ${f.rejected} rejected. ${esc(f.sources.note_appstore)} Mean rating of the collected reviews: ${f.mean_rating}.</p></div>
+  <div class="card"><h3>Bias 1: who writes reviews</h3><p class="small">Share of collected reviews by star rating, versus a store rating of about ${f.store_rating_reported}.</p>${mix}</div>
+  <div class="card"><h3>What reviews say about coming back, split by star rating</h3>
+    <table><thead><tr><th>Rating</th><th class="n">Lost</th><th class="n">At risk</th><th class="n">None</th><th class="n">Will return</th></tr></thead><tbody>${sig}</tbody></table>
+    <p class="small">Overall ${f.signal.lost[1]}% of tagged reviews are "lost". Read this as an upper bound: it comes mostly from 1-star writers, and the AI over-reads anger.</p></div>
+  <div class="card"><h3>What the 1 to 2 star reviews are about (${f.n_neg.toLocaleString()} reviews)</h3>${bars(f.theme_neg,Math.max(...Object.values(f.theme_neg).map(v=>v[1]))*1.05)}</div>
+  <div class="card"><h3>Where in the journey</h3>${bars(f.stage,60)}<p class="small"><strong>Blind spot:</strong> only ${f.stage.next_need[0]} reviews (${f.stage.next_need[1]}%) are about the household's next need. That is where a customer decides whether to come back, and public reviews almost never describe it.</p></div>`;
+  $("gold").innerHTML=Object.entries(f.golden.agreement).map(([k,v])=>`<div class="row"><div>${esc(nice(k))}</div><div class="bw"><div class="bar" style="width:${v}%"></div></div><div class="n">${v}%</div></div>`).join("");
+}).catch(()=>{$("found").textContent="Could not load findings.";});
+</script>
+</body>
+</html>
