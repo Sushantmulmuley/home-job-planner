@@ -20,3 +20,9 @@ const q=L.validate([
  {job:"Sofa and carpet cleaning",why:"It has been over three months since your last home cleaning.",skip_if:"x",trigger:"time_since_last_job"},
  {job:"AC service or repair",why:"Get units checked before the summer heat in March.",skip_if:"Already serviced",trigger:"season"}]);
 a.strictEqual(q.items.length,1);console.log(q.rejected.map(x=>x.reason));
+
+const many=["Painting","Plumbing","Electrical","Pest control","Geyser service","Home cleaning"].map(j=>({job:j,why:"A specific reason for this month.",skip_if:"already done",trigger:"season"}));
+a.strictEqual(L.validate(many,"put_off").items.length,2);a.strictEqual(L.validate(many,"act_when_breaks").items.length,3);a.strictEqual(L.validate(many,"plan_ahead").items.length,5);a.strictEqual(L.validate(many,"bogus").items.length,5);
+a.strictEqual(L.cleanInput({style:"put_off"}).style,"put_off");a.strictEqual(L.cleanInput({style:"x"}).style,"plan_ahead");
+const pr=L.buildPrompt(L.cleanInput({style:"put_off",city:"Delhi NCR"}),12);a.ok(pr.includes("at most 2")&&pr.includes("Geyser"));
+console.log("style ok");

@@ -57,6 +57,10 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
     <label><input type="radio" name="lives" value="Live alone" required><span>I live alone</span></label>
     <label><input type="radio" name="lives" value="With flatmates"><span>Flatmates</span></label>
     <label><input type="radio" name="lives" value="With family"><span>Family</span></label></div></fieldset>
+  <fieldset><legend>How do you usually handle home jobs?</legend><div class="chips">
+    <label><input type="radio" name="style" value="plan_ahead" required><span>I plan them ahead</span></label>
+    <label><input type="radio" name="style" value="act_when_breaks"><span>I act when something breaks</span></label>
+    <label><input type="radio" name="style" value="put_off"><span>I put them off as long as I can</span></label></div></fieldset>
   <fieldset><legend>Jobs done in the last 3 months (pick any)</legend><div class="chips" id="done"></div></fieldset>
   <button class="primary" type="submit" id="go">Show my list</button>
 </form>
@@ -83,7 +87,7 @@ document.getElementById("f").addEventListener("submit", async e=>{
   e.preventDefault();
   const fd = new FormData(e.target);
   const done = [...dEl.querySelectorAll("input:checked")].map(i=>i.value).filter(v=>v!=="__none");
-  const body = {city:fd.get("city"),home:fd.get("home"),lives:fd.get("lives"),done};
+  const body = {city:fd.get("city"),home:fd.get("home"),lives:fd.get("lives"),style:fd.get("style"),done};
   const go = document.getElementById("go"); go.disabled = true; go.textContent = "Working...";
   let res;
   try { const r = await fetch("/.netlify/functions/plan",{method:"POST",body:JSON.stringify(body)}); res = await r.json(); }
