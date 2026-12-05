@@ -53,7 +53,7 @@ ol{padding-left:20px}li{margin:4px 0}
 <ol>
   <li><strong>Collect</strong> public reviews only. Names and profile data are never saved; each review gets a hashed id.</li>
   <li><strong>Codebook</strong>: four labels per review (theme, repeat signal, journey stage, problem described), each with fixed options.</li>
-  <li><strong>AI proposes</strong> the labels in batches. <strong>Code decides</strong>: an answer outside the codebook is rejected, and in the live demo above a "lost" or "will return" label needs a quote from the review.</li>
+  <li><strong>AI proposes</strong> the labels in batches. <strong>Code decides</strong>: an answer outside the codebook is rejected, and in the live demo above a "lost" or "will return" label needs a quote where the writer says what they themselves will do, not advice to others.</li>
   <li><strong>Golden set</strong>: 20 reviews labelled by hand, then compared with the AI.</li>
   <li><strong>Bias check</strong>: results are always split by star rating, and compared with a survey where non-returners answer directly.</li>
 </ol>
@@ -68,7 +68,7 @@ ol{padding-left:20px}li{margin:4px 0}
   <p class="small">These are the raw numbers from before the author saw the AI's answers. The weakest label, repeat signal, is the one the AI gets wrong most: it reads strong anger as "lost" even when the writer never says they have stopped.</p>
   <h3>Where the AI failed, and what we did</h3>
   <ul class="small">
-    <li>Over-reads anger as "lost": the live demo now requires a quote from the review. The bulk run did not have this rule, so the "lost" share in section 3 is an upper bound.</li>
+    <li>Over-reads anger as "lost": the live demo now requires a quote from the review. Our first version of that rule only checked that the quote exists, and it let through "Everyone should avoid this", which is advice to others. We tightened it to require the writer's own words about their own bookings. The bulk run did not have either rule, so the "lost" share in section 3 is an upper bound.</li>
     <li>Treats a customer asking whether a service exists in their area as neutral. A human labelled it at risk.</li>
     <li>37 of 8,460 outputs (0.4%) were rejected because they were not valid codebook options.</li>
   </ul>
