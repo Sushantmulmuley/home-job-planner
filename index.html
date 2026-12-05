@@ -31,6 +31,10 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .why{margin:0 0 4px}.skip{margin:0 0 10px;color:var(--mute);font-size:15px}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .acts button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.need{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.need ol{margin:4px 0 10px;padding-left:20px;font-size:15px}
+.routes{display:flex;flex-wrap:wrap;gap:8px}
+.routes button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
 .badge{display:inline-block;font-size:14px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--mute);margin-bottom:12px}
 .warn{color:var(--warn)}
 #summary{white-space:pre-wrap;background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:12px;font-size:15px}
@@ -81,7 +85,8 @@ const dEl = document.getElementById("done");
 dEl.innerHTML = DONE.map(d=>`<label><input type="checkbox" value="${d}"><span>${d}</span></label>`).join("")+
   `<label><input type="checkbox" value="__none"><span>None of these</span></label>`;
 const TRIG = {season:"the season",festival_or_event:"a festival or event",time_since_last_job:"time since your last job",household_type:"your household"};
-const state = {items:[], answers:{}};
+const ROUTES = {known:"Someone I know",local:"A local provider",platform:"An app or platform",self:"I will do it myself"};
+const state = {items:[], answers:{}, routes:{}};
 const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 document.getElementById("f").addEventListener("submit", async e=>{
   e.preventDefault();
@@ -93,7 +98,7 @@ document.getElementById("f").addEventListener("submit", async e=>{
   try { const r = await fetch("/.netlify/functions/plan",{method:"POST",body:JSON.stringify(body)}); res = await r.json(); }
   catch(_){ res = {source:"offline",items:[],rejected:[]}; }
   go.disabled = false; go.textContent = "Show my list";
-  state.items = res.items||[]; state.answers = {};
+  state.items = res.items||[]; state.answers = {}; state.routes = {};
   const n = (res.rejected||[]).length;
   const label = res.source==="ai" ? "Made by AI, then checked by rules" : res.source==="fallback" ? "Seasonal list (AI was not used)" : "Could not reach the server";
   document.getElementById("badge").textContent = label + (n? ` · ${n} suggestion${n>1?"s":""} removed by the checks`:"");
@@ -106,15 +111,21 @@ function render(){
   if(!state.items.length){ c.innerHTML = '<p class="warn">Nothing to show right now. Please try again.</p>'; }
   else c.innerHTML = state.items.map((it,i)=>`<div class="card"><h3>${esc(it.job)}</h3>
     <p class="why">${esc(it.why)}</p><p class="skip">Why now: ${esc(TRIG[it.trigger]||"Season")} · You can skip it if: ${esc(String(it.skip_if).replace(/^skip (it|this)?\s*(if|when)?\s*/i,"").replace(/^./,c=>c.toLowerCase()))}</p>
-    <div class="acts" role="group" aria-label="Answer for ${esc(it.job)}">${OPTS.map(([k,t])=>`<button type="button" data-i="${i}" data-k="${k}" aria-pressed="${state.answers[i]===k}">${t}</button>`).join("")}</div></div>`).join("");
+    <div class="acts" role="group" aria-label="Answer for ${esc(it.job)}">${OPTS.map(([k,t])=>`<button type="button" data-i="${i}" data-k="${k}" aria-pressed="${state.answers[i]===k}">${t}</button>`).join("")}</div>
+    ${state.answers[i]==="need"?`<div class="need"><strong>Before you choose anyone, ask for:</strong>
+      <ol><li>An arrival window you can plan around.</li><li>Who is coming, and whether you can ask for the same person again.</li><li>What happens if the work is not right.</li></ol>
+      <div><strong>Who will you ask?</strong></div>
+      <div class="routes" role="group" aria-label="Who will you ask for ${esc(it.job)}">${Object.entries(ROUTES).map(([k,t])=>`<button type="button" data-i="${i}" data-r="${k}" aria-pressed="${state.routes[i]===k}">${t}</button>`).join("")}</div></div>`:""}</div>`).join("");
   const lab = {need:"I need this",no:"Not needed",done:"Already handled"};
-  const lines = state.items.map((it,i)=>`${it.job}: ${state.answers[i]?lab[state.answers[i]]:"(no answer yet)"}`);
+  const lines = state.items.map((it,i)=>`${it.job}: ${state.answers[i]?lab[state.answers[i]]:"(no answer yet)"}${state.answers[i]==="need"&&state.routes[i]?" -> would ask: "+ROUTES[state.routes[i]]:""}`);
   const cnt = k=>Object.values(state.answers).filter(v=>v===k).length;
   document.getElementById("summary").textContent = lines.join("\n") + (state.items.length?`\n\nNeeded: ${cnt("need")} · Not needed: ${cnt("no")} · Already handled: ${cnt("done")}`:"");
 }
 document.getElementById("cards").addEventListener("click",e=>{
   const b = e.target.closest("button"); if(!b) return;
-  state.answers[b.dataset.i] = b.dataset.k; render();
+  if(b.dataset.r){ state.routes[b.dataset.i] = b.dataset.r; render();
+    const rb = document.querySelector(`#cards button[data-i="${b.dataset.i}"][data-r="${b.dataset.r}"]`); if(rb) rb.focus(); return; }
+  state.answers[b.dataset.i] = b.dataset.k; if(b.dataset.k!=="need") delete state.routes[b.dataset.i]; render();
   const nb = document.querySelector(`#cards button[data-i="${b.dataset.i}"][data-k="${b.dataset.k}"]`); if(nb) nb.focus();
 });
 document.getElementById("copy").addEventListener("click",async()=>{
