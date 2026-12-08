@@ -3,49 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Next 90 days: home job planner</title>
+<title>ReadyHome: know your home's next 90 days</title>
 <style>
-:root{--bg:#f7f5f0;--ink:#1d2330;--mute:#4b5565;--card:#fff;--line:#c9ced8;--accent:#0b5cad;--accent-ink:#fff;--warn:#8a4b00;--sel:#dbeafe}
-@media (prefers-color-scheme:dark){:root{--bg:#10151f;--ink:#eef1f6;--mute:#b4bccb;--card:#1a2130;--line:#3a4357;--accent:#7db7f5;--accent-ink:#0b1220;--warn:#f0b36b;--sel:#1e3a5f}}
+:root{--bg:#f6f3ec;--ink:#14202b;--mute:#475466;--card:#fff;--line:#cfd5dd;--brand:#0e5a6b;--brand-ink:#fff;--amber:#b45309;--sel:#d9eef2;--hero:#e7f1f3;--warn:#8a4b00;--shadow:0 1px 2px rgba(20,32,43,.08),0 6px 18px rgba(20,32,43,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1620;--ink:#eaf0f5;--mute:#b2bfcc;--card:#172431;--line:#34465a;--brand:#7cc8d8;--brand-ink:#08141b;--amber:#f0b36b;--sel:#1b3d49;--hero:#12313c;--warn:#f0b36b;--shadow:none}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
-main{max-width:720px;margin:0 auto;padding:20px 16px 56px}
-h1{font-size:26px;line-height:1.25;margin:8px 0 6px}
-h2{font-size:18px;margin:0 0 10px}
-.lead{color:var(--mute);margin:0 0 18px}
-.note{border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--mute);font-size:15px;margin-bottom:18px}
-fieldset{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:0 0 14px;padding:14px}
-legend{font-weight:600;padding:0 6px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:0 16px 64px}
+.top{display:flex;align-items:center;gap:10px;padding:16px 0 6px}
+.top svg{flex:none}.brand{font-weight:700;font-size:20px;letter-spacing:.2px}.tag{color:var(--mute);font-size:15px;margin-left:auto}
+.hero{background:var(--hero);border-radius:18px;padding:22px 20px;margin:8px 0 18px}
+h1{font-size:28px;line-height:1.2;margin:0 0 8px}
+h2{font-size:20px;margin:0 0 10px}
+.lead{color:var(--mute);margin:0 0 14px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0;padding:0;list-style:none}
+.steps li{background:var(--card);border-radius:12px;padding:10px 12px;font-size:15px;box-shadow:var(--shadow)}
+.steps b{display:block;color:var(--brand);font-size:15px}
+.note{border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--mute);font-size:15px;margin-bottom:18px;background:var(--card)}
+form{counter-reset:q}
+fieldset{border:0;border-radius:16px;background:var(--card);margin:0 0 14px;padding:16px;box-shadow:var(--shadow)}
+legend{font-weight:700;padding:0;float:left;width:100%;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+legend::before{counter-increment:q;content:counter(q);flex:none;width:28px;height:28px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+fieldset .chips{clear:both}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
 .chips label{cursor:pointer}
 .chips input{position:absolute;opacity:0}
-.chips span{display:inline-block;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font-size:16px;background:var(--bg)}
-.chips input:checked+span{background:var(--sel);border-color:var(--accent);font-weight:600}
+.chips span{display:inline-block;border:1.5px solid var(--line);border-radius:12px;padding:10px 16px;font-size:17px;background:var(--bg);min-height:44px}
+.chips input:checked+span{background:var(--sel);border-color:var(--brand);font-weight:700}
 .chips input:checked+span::before{content:"\2713  "}
-.chips input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
-button{font:inherit;cursor:pointer;border-radius:10px;border:1.5px solid var(--accent);padding:10px 16px;background:transparent;color:var(--accent)}
-button.primary{background:var(--accent);color:var(--accent-ink);font-weight:600}
-button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.card{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px;margin-bottom:12px}
-.card h3{margin:0 0 4px;font-size:18px}
-.why{margin:0 0 4px}.skip{margin:0 0 10px;color:var(--mute);font-size:15px}
+.chips input:focus-visible+span{outline:3px solid var(--brand);outline-offset:2px}
+button{font:inherit;cursor:pointer;border-radius:12px;border:1.5px solid var(--brand);padding:11px 18px;min-height:44px;background:transparent;color:var(--brand)}
+button.primary{background:var(--brand);color:var(--brand-ink);font-weight:700;width:100%;font-size:18px;padding:14px}
+button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+button:disabled{opacity:.6;cursor:wait}
+.card{border-radius:16px;background:var(--card);padding:16px 16px 16px 20px;margin-bottom:14px;box-shadow:var(--shadow);border-left:6px solid var(--brand)}
+.card h3{margin:0 0 4px;font-size:20px}
+.why{margin:0 0 6px}.skip{margin:0 0 12px;color:var(--mute);font-size:15px}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
-.acts button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
-.need{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
-.need ol{margin:4px 0 10px;padding-left:20px;font-size:15px}
-.routes{display:flex;flex-wrap:wrap;gap:8px}
-.routes button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
-.badge{display:inline-block;font-size:14px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--mute);margin-bottom:12px}
+.acts button[aria-pressed=true]{background:var(--brand);color:var(--brand-ink);font-weight:700}
+.need{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.need ol{margin:6px 0 12px;padding-left:22px;font-size:16px}
+.routes{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.routes button[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#fff;font-weight:700}
+@media (prefers-color-scheme:dark){.routes button[aria-pressed=true]{color:#1a1206}}
+.badge{display:inline-block;font-size:15px;border:1px solid var(--line);border-radius:999px;padding:3px 12px;color:var(--mute);margin-bottom:14px;background:var(--card)}
 .warn{color:var(--warn)}
-#summary{white-space:pre-wrap;background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:12px;font-size:15px}
-#out{margin-top:28px}
+#summary{white-space:pre-wrap;background:var(--card);border:1.5px dashed var(--line);border-radius:12px;padding:14px;font-size:16px}
+#out{margin-top:30px}
+.foot{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);color:var(--mute);font-size:15px}
+.foot a{color:var(--brand)}
 .hidden{display:none}
+@media (max-width:560px){h1{font-size:24px}.steps{grid-template-columns:1fr}.tag{display:none}}
 </style>
 </head>
 <body>
 <main>
-<h1>Which home jobs might come up in the next 90 days?</h1>
-<p class="lead">Answer a few taps. You get a short list, and you decide what you need. Nothing here books anything.</p>
+<header class="top">
+  <svg width="34" height="34" viewBox="0 0 34 34" role="img" aria-label="ReadyHome logo"><rect width="34" height="34" rx="9" fill="#0e5a6b"/><path d="M7 17 17 8l10 9v10H7z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="m12.5 20 3.2 3.2 6-6.4" fill="none" stroke="#f4a340" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span class="brand">ReadyHome</span><span class="tag">Know your home's next 90 days</span>
+</header>
+<section class="hero">
+  <h1>See which home jobs may come up, before they become urgent</h1>
+  <p class="lead">Answer five quick taps. You get a short list, and you decide what you need.</p>
+  <ol class="steps"><li><b>1. Tell us</b>about your home</li><li><b>2. See</b>a short list for 90 days</li><li><b>3. You decide</b>what you need</li></ol>
+</section>
 <p class="note">An independent prototype, not an official Urban Company product. It does not book services, contact anyone, or use your account. It shows no prices or offers.</p>
 
 <form id="f">
@@ -78,6 +99,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   <div id="summary"></div>
   <p><button id="copy" type="button">Copy my answers</button> <span id="copied" class="skip"></span></p>
 </section>
+<p class="foot">ReadyHome is a research prototype. Its suggestions come from an AI, and rules in code reject anything off-topic or pushy. Built from what customers told us: <a href="engine.html">see how we found the problem (TrueVoice)</a>.</p>
 </main>
 <script>
 const DONE = ["Home cleaning","Bathroom cleaning","Kitchen cleaning","Sofa and carpet cleaning","AC service or repair","Salon or grooming at home","Painting","Plumbing","Electrical","Appliance repair","Pest control","Water purifier service","Chimney cleaning","Geyser service"];
