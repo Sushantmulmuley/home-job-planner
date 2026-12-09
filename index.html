@@ -41,7 +41,14 @@ button:disabled{opacity:.6;cursor:wait}
 .why{margin:0 0 6px}.skip{margin:0 0 12px;color:var(--mute);font-size:15px}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .acts button[aria-pressed=true]{background:var(--brand);color:var(--brand-ink);font-weight:700}
-.need{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.need{margin-top:14px;padding:12px 14px;background:var(--hero);border-radius:12px}
+.routeq{margin:10px 0 2px}
+.now{background:var(--card);border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:var(--shadow);border-left:6px solid var(--amber)}
+.now h2{margin:0 0 4px}
+.or{margin:20px 0 10px;font-weight:700;color:var(--mute)}
+.sum{white-space:pre-wrap;background:var(--card);border:1.5px dashed var(--line);border-radius:12px;padding:12px;font-size:16px;margin:12px 0 8px}
+.useful{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}
+button.copy:disabled{cursor:not-allowed}
 .need ol{margin:6px 0 12px;padding-left:22px;font-size:16px}
 .routes{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .routes button[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#fff;font-weight:700}
@@ -68,6 +75,14 @@ button:disabled{opacity:.6;cursor:wait}
   <ol class="steps"><li><b>1. Tell us</b>about your home</li><li><b>2. See</b>a short list for 90 days</li><li><b>3. You decide</b>what you need</li></ol>
 </section>
 <p class="note">An independent prototype, not an official Urban Company product. It does not book services, contact anyone, or use your account. It shows no prices or offers.</p>
+
+<section class="now" aria-labelledby="nowh">
+  <h2 id="nowh">Need a job done right now?</h2>
+  <p class="skip">Pick the job. You get three checks and one question: who will you ask? No AI list needed.</p>
+  <div class="chips" id="nowjobs" role="radiogroup" aria-label="Job needed now"></div>
+  <div id="nowout" class="hidden" aria-live="polite"></div>
+</section>
+<p class="or">Or plan ahead for the next 90 days:</p>
 
 <form id="f">
   <fieldset><legend>Where do you live?</legend><div class="chips" data-name="city" data-one="1">
@@ -97,7 +112,8 @@ button:disabled{opacity:.6;cursor:wait}
   <p class="skip">Tap an answer for each job. "Not needed" is always fine.</p>
   <h2>Your answers</h2>
   <div id="summary"></div>
-  <p><button id="copy" type="button">Copy my answers</button> <span id="copied" class="skip"></span></p>
+  <p><button id="copy" class="copy" type="button" disabled>Copy my answers</button> <span id="copied" class="skip">Answer at least one card to copy.</span></p>
+  <div id="useful1" class="useful"></div>
 </section>
 <p class="foot">ReadyHome is a research prototype. Its suggestions come from an AI, and rules in code reject anything off-topic or pushy. Built from what customers told us: <a href="engine.html">see how we found the problem (TrueVoice)</a>.</p>
 </main>
@@ -108,7 +124,10 @@ dEl.innerHTML = DONE.map(d=>`<label><input type="checkbox" value="${d}"><span>${
   `<label><input type="checkbox" value="__none"><span>None of these</span></label>`;
 const TRIG = {season:"the season",festival_or_event:"a festival or event",time_since_last_job:"time since your last job",household_type:"your household"};
 const ROUTES = {known:"Someone I know",local:"A local provider",platform:"An app or platform",self:"I will do it myself"};
-const state = {items:[], answers:{}, routes:{}};
+const state = {items:[], answers:{}, routes:{}, now:{job:null,route:null}, useful:{list:null,now:null}};
+const ULAB = {yes:"Yes",a_bit:"A bit",no:"No"};
+const CHECKS = `<ol><li>An arrival window you can plan around.</li><li>Who is coming, and whether you can ask for the same person again.</li><li>What happens if the work is not right.</li></ol>`;
+const routeBtns = (sel,attr)=>Object.entries(ROUTES).map(([k,t])=>`<button type="button" ${attr} data-r="${k}" aria-pressed="${sel===k}">${t}</button>`).join("");
 const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 document.getElementById("f").addEventListener("submit", async e=>{
   e.preventDefault();
@@ -120,7 +139,7 @@ document.getElementById("f").addEventListener("submit", async e=>{
   try { const r = await fetch("/.netlify/functions/plan",{method:"POST",body:JSON.stringify(body)}); res = await r.json(); }
   catch(_){ res = {source:"offline",items:[],rejected:[]}; }
   go.disabled = false; go.textContent = "Show my list";
-  state.items = res.items||[]; state.answers = {}; state.routes = {};
+  state.items = res.items||[]; state.answers = {}; state.routes = {}; state.useful.list = null;
   const n = (res.rejected||[]).length;
   const label = res.source==="ai" ? "Made by AI, then checked by rules" : res.source==="fallback" ? "Seasonal list (AI was not used)" : "Could not reach the server";
   document.getElementById("badge").textContent = label + (n? ` · ${n} suggestion${n>1?"s":""} removed by the checks`:"");
@@ -135,14 +154,63 @@ function render(){
     <p class="why">${esc(it.why)}</p><p class="skip">Why now: ${esc(TRIG[it.trigger]||"Season")} · You can skip it if: ${esc(String(it.skip_if).replace(/^skip (it|this)?\s*(if|when)?\s*/i,"").replace(/^./,c=>c.toLowerCase()))}</p>
     <div class="acts" role="group" aria-label="Answer for ${esc(it.job)}">${OPTS.map(([k,t])=>`<button type="button" data-i="${i}" data-k="${k}" aria-pressed="${state.answers[i]===k}">${t}</button>`).join("")}</div>
     ${state.answers[i]==="need"?`<div class="need"><strong>Before you choose anyone, ask for:</strong>
-      <ol><li>An arrival window you can plan around.</li><li>Who is coming, and whether you can ask for the same person again.</li><li>What happens if the work is not right.</li></ol>
-      <div><strong>Who will you ask?</strong></div>
-      <div class="routes" role="group" aria-label="Who will you ask for ${esc(it.job)}">${Object.entries(ROUTES).map(([k,t])=>`<button type="button" data-i="${i}" data-r="${k}" aria-pressed="${state.routes[i]===k}">${t}</button>`).join("")}</div></div>`:""}</div>`).join("");
+      ${CHECKS}
+      <div class="routeq"><strong>Last step: who will you ask?</strong> <span class="skip">Tap one.</span></div>
+      <div class="routes" role="group" aria-label="Who will you ask for ${esc(it.job)}">${routeBtns(state.routes[i],`data-i="${i}"`)}</div></div>`:""}</div>`).join("");
   const lab = {need:"I need this",no:"Not needed",done:"Already handled"};
-  const lines = state.items.map((it,i)=>`${it.job}: ${state.answers[i]?lab[state.answers[i]]:"(no answer yet)"}${state.answers[i]==="need"&&state.routes[i]?" -> would ask: "+ROUTES[state.routes[i]]:""}`);
+  const lines = state.items.map((it,i)=>`${it.job}: ${state.answers[i]?lab[state.answers[i]]:"(no answer yet)"}${state.answers[i]==="need"?(state.routes[i]?" -> would ask: "+ROUTES[state.routes[i]]:" -> (pick who you would ask)"):""}`);
   const cnt = k=>Object.values(state.answers).filter(v=>v===k).length;
-  document.getElementById("summary").textContent = lines.join("\n") + (state.items.length?`\n\nNeeded: ${cnt("need")} · Not needed: ${cnt("no")} · Already handled: ${cnt("done")}`:"");
+  document.getElementById("summary").textContent = lines.join("\n") + (state.items.length?`\n\nNeeded: ${cnt("need")} · Not needed: ${cnt("no")} · Already handled: ${cnt("done")}`:"") + (state.useful.list?`\nUseful: ${ULAB[state.useful.list]}`:"");
+  const answered = Object.keys(state.answers).length;
+  const needRoute = Object.keys(state.answers).filter(i=>state.answers[i]==="need"&&!state.routes[i]).length;
+  const cb = document.getElementById("copy");
+  cb.disabled = !answered || needRoute>0;
+  document.getElementById("copied").textContent = !answered ? "Answer at least one card to copy." : needRoute ? "Pick who you would ask for each job you need." : "";
+  usefulBox("useful1","list");
 }
+function usefulBox(id,mode){
+  const el = document.getElementById(id); if(!el) return;
+  const cur = state.useful[mode];
+  el.innerHTML = cur ? `<p class="skip">Thanks. Your tap was sent anonymously: only the answer and counts, no personal details.</p>`
+    : `<strong>Was this useful?</strong><div class="acts" role="group" aria-label="Was this useful?">${Object.entries(ULAB).map(([k,t])=>`<button type="button" data-u="${k}" data-mode="${mode}">${t}</button>`).join("")}</div><p class="skip">One tap, sent anonymously: only your answer and counts, no personal details.</p>`;
+}
+function sendUseful(mode,useful){
+  const cnt = k=>Object.values(state.answers).filter(v=>v===k).length;
+  const routes = {}; const src = mode==="now" ? (state.now.route?[state.now.route]:[]) : Object.keys(state.routes).filter(i=>state.answers[i]==="need").map(i=>state.routes[i]);
+  src.forEach(r=>routes[r]=(routes[r]||0)+1);
+  const payload = mode==="now" ? {useful,mode,shown:1,needed:1,not_needed:0,handled:0,routes}
+    : {useful,mode,shown:state.items.length,needed:cnt("need"),not_needed:cnt("no"),handled:cnt("done"),routes};
+  fetch("/.netlify/functions/feedback",{method:"POST",body:JSON.stringify(payload)}).catch(()=>{});
+}
+const nj = document.getElementById("nowjobs");
+nj.innerHTML = DONE.map(d=>`<label><input type="radio" name="nowjob" value="${d}"><span>${d}</span></label>`).join("");
+nj.addEventListener("change",e=>{ state.now = {job:e.target.value,route:null}; state.useful.now = null; renderNow(); });
+function renderNow(){
+  const o = document.getElementById("nowout"); const n = state.now;
+  if(!n.job){ o.classList.add("hidden"); return; }
+  o.classList.remove("hidden");
+  const line = `Job needed now: ${n.job}${n.route?" -> would ask: "+ROUTES[n.route]:" -> (pick who you would ask)"}${state.useful.now?"\nUseful: "+ULAB[state.useful.now]:""}`;
+  o.innerHTML = `<div class="need"><strong>Before you choose anyone, ask for:</strong>${CHECKS}
+    <div class="routeq"><strong>Last step: who will you ask?</strong> <span class="skip">Tap one.</span></div>
+    <div class="routes" role="group" aria-label="Who will you ask for ${esc(n.job)}">${routeBtns(n.route,'data-now="1"')}</div>
+    <div class="sum" id="nowsum"></div>
+    <p><button type="button" id="nowcopy" class="copy" ${n.route?"":"disabled"}>Copy my answer</button> <span id="nowcopied" class="skip">${n.route?"":"Pick who you would ask to copy."}</span></p>
+    <div id="useful2" class="useful"></div></div>`;
+  document.getElementById("nowsum").textContent = line;
+  usefulBox("useful2","now");
+}
+document.getElementById("nowout").addEventListener("click",async e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.now){ state.now.route = b.dataset.r; renderNow();
+    const rb = document.querySelector(`#nowout button[data-r="${b.dataset.r}"]`); if(rb) rb.focus(); return; }
+  if(b.id==="nowcopy"){ try{ await navigator.clipboard.writeText(document.getElementById("nowsum").textContent); document.getElementById("nowcopied").textContent="Copied."; }
+    catch(_){ document.getElementById("nowcopied").textContent="Select the text above and copy it."; } }
+});
+document.addEventListener("click",e=>{
+  const b = e.target.closest("button[data-u]"); if(!b) return;
+  const mode = b.dataset.mode; state.useful[mode] = b.dataset.u; sendUseful(mode,b.dataset.u);
+  if(mode==="now") renderNow(); else render();
+});
 document.getElementById("cards").addEventListener("click",e=>{
   const b = e.target.closest("button"); if(!b) return;
   if(b.dataset.r){ state.routes[b.dataset.i] = b.dataset.r; render();
