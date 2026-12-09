@@ -71,7 +71,7 @@ button.copy:disabled{cursor:not-allowed}
 </header>
 <section class="hero">
   <h1>See which home jobs may come up, before they become urgent</h1>
-  <p class="lead">Answer five quick taps. You get a short list, and you decide what you need.</p>
+  <p class="lead">Know who will come, and when, before you call anyone. A few taps, and you decide what you need.</p>
   <ol class="steps"><li><b>1. Tell us</b>about your home</li><li><b>2. See</b>a short list for 90 days</li><li><b>3. You decide</b>what you need</li></ol>
 </section>
 <p class="note">An independent prototype, not an official Urban Company product. It does not book services, contact anyone, or use your account. It shows no prices or offers.</p>
@@ -113,6 +113,7 @@ button.copy:disabled{cursor:not-allowed}
   <h2>Your answers</h2>
   <div id="summary"></div>
   <p><button id="copy" class="copy" type="button" disabled>Copy my answers</button> <span id="copied" class="skip">Answer at least one card to copy.</span></p>
+  <div id="clarity1" class="useful"></div>
   <div id="useful1" class="useful"></div>
 </section>
 <p class="foot">ReadyHome is a research prototype. Its suggestions come from an AI, and rules in code reject anything off-topic or pushy. Built from what customers told us: <a href="engine.html">see how we found the problem (TrueVoice)</a>.</p>
@@ -124,8 +125,9 @@ dEl.innerHTML = DONE.map(d=>`<label><input type="checkbox" value="${d}"><span>${
   `<label><input type="checkbox" value="__none"><span>None of these</span></label>`;
 const TRIG = {season:"the season",festival_or_event:"a festival or event",time_since_last_job:"time since your last job",household_type:"your household"};
 const ROUTES = {known:"Someone I know",local:"A local provider",platform:"An app or platform",self:"I will do it myself"};
-const state = {items:[], answers:{}, routes:{}, now:{job:null,route:null}, useful:{list:null,now:null}};
+const state = {items:[], answers:{}, routes:{}, now:{job:null,route:null}, useful:{list:null,now:null}, clarity:{list:null,now:null}};
 const ULAB = {yes:"Yes",a_bit:"A bit",no:"No"};
+const CLAB = {yes:"Yes",not_yet:"Not yet"};
 const CHECKS = `<ol><li>An arrival window you can plan around.</li><li>Who is coming, and whether you can ask for the same person again.</li><li>What happens if the work is not right.</li></ol>`;
 const routeBtns = (sel,attr)=>Object.entries(ROUTES).map(([k,t])=>`<button type="button" ${attr} data-r="${k}" aria-pressed="${sel===k}">${t}</button>`).join("");
 const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -139,7 +141,7 @@ document.getElementById("f").addEventListener("submit", async e=>{
   try { const r = await fetch("/.netlify/functions/plan",{method:"POST",body:JSON.stringify(body)}); res = await r.json(); }
   catch(_){ res = {source:"offline",items:[],rejected:[]}; }
   go.disabled = false; go.textContent = "Show my list";
-  state.items = res.items||[]; state.answers = {}; state.routes = {}; state.useful.list = null;
+  state.items = res.items||[]; state.answers = {}; state.routes = {}; state.useful.list = null; state.clarity.list = null;
   const n = (res.rejected||[]).length;
   const label = res.source==="ai" ? "Made by AI, then checked by rules" : res.source==="fallback" ? "Seasonal list (AI was not used)" : "Could not reach the server";
   document.getElementById("badge").textContent = label + (n? ` · ${n} suggestion${n>1?"s":""} removed by the checks`:"");
@@ -160,12 +162,13 @@ function render(){
   const lab = {need:"I need this",no:"Not needed",done:"Already handled"};
   const lines = state.items.map((it,i)=>`${it.job}: ${state.answers[i]?lab[state.answers[i]]:"(no answer yet)"}${state.answers[i]==="need"?(state.routes[i]?" -> would ask: "+ROUTES[state.routes[i]]:" -> (pick who you would ask)"):""}`);
   const cnt = k=>Object.values(state.answers).filter(v=>v===k).length;
-  document.getElementById("summary").textContent = lines.join("\n") + (state.items.length?`\n\nNeeded: ${cnt("need")} · Not needed: ${cnt("no")} · Already handled: ${cnt("done")}`:"") + (state.useful.list?`\nUseful: ${ULAB[state.useful.list]}`:"");
+  document.getElementById("summary").textContent = lines.join("\n") + (state.items.length?`\n\nNeeded: ${cnt("need")} · Not needed: ${cnt("no")} · Already handled: ${cnt("done")}`:"") + (state.clarity.list?`\nCan picture who will come and when: ${CLAB[state.clarity.list]}`:"") + (state.useful.list?`\nUseful: ${ULAB[state.useful.list]}`:"");
   const answered = Object.keys(state.answers).length;
   const needRoute = Object.keys(state.answers).filter(i=>state.answers[i]==="need"&&!state.routes[i]).length;
   const cb = document.getElementById("copy");
   cb.disabled = !answered || needRoute>0;
   document.getElementById("copied").textContent = !answered ? "Answer at least one card to copy." : needRoute ? "Pick who you would ask for each job you need." : "";
+  clarityBox("clarity1","list",Object.values(state.answers).includes("need"));
   usefulBox("useful1","list");
 }
 function usefulBox(id,mode){
@@ -174,29 +177,39 @@ function usefulBox(id,mode){
   el.innerHTML = cur ? `<p class="skip">Thanks. Your tap was sent anonymously: only the answer and counts, no personal details.</p>`
     : `<strong>Was this useful?</strong><div class="acts" role="group" aria-label="Was this useful?">${Object.entries(ULAB).map(([k,t])=>`<button type="button" data-u="${k}" data-mode="${mode}">${t}</button>`).join("")}</div><p class="skip">One tap, sent anonymously: only your answer and counts, no personal details.</p>`;
 }
-function sendUseful(mode,useful){
+function clarityBox(id,mode,show){
+  const el = document.getElementById(id); if(!el) return;
+  if(!show){ el.innerHTML = ""; el.classList.add("hidden"); return; }
+  el.classList.remove("hidden");
+  const cur = state.clarity[mode];
+  el.innerHTML = `<strong>Can you now picture who will come, and when?</strong><div class="acts" role="group" aria-label="Can you picture who will come and when?">${Object.entries(CLAB).map(([k,t])=>`<button type="button" data-c="${k}" data-mode="${mode}" aria-pressed="${cur===k}">${t}</button>`).join("")}</div>`;
+}
+function sendFeedback(mode){
   const cnt = k=>Object.values(state.answers).filter(v=>v===k).length;
   const routes = {}; const src = mode==="now" ? (state.now.route?[state.now.route]:[]) : Object.keys(state.routes).filter(i=>state.answers[i]==="need").map(i=>state.routes[i]);
   src.forEach(r=>routes[r]=(routes[r]||0)+1);
-  const payload = mode==="now" ? {useful,mode,shown:1,needed:1,not_needed:0,handled:0,routes}
-    : {useful,mode,shown:state.items.length,needed:cnt("need"),not_needed:cnt("no"),handled:cnt("done"),routes};
+  const base = {useful:state.useful[mode],clarity:state.clarity[mode],mode};
+  const payload = mode==="now" ? {...base,shown:1,needed:1,not_needed:0,handled:0,routes}
+    : {...base,shown:state.items.length,needed:cnt("need"),not_needed:cnt("no"),handled:cnt("done"),routes};
   fetch("/.netlify/functions/feedback",{method:"POST",body:JSON.stringify(payload)}).catch(()=>{});
 }
 const nj = document.getElementById("nowjobs");
 nj.innerHTML = DONE.map(d=>`<label><input type="radio" name="nowjob" value="${d}"><span>${d}</span></label>`).join("");
-nj.addEventListener("change",e=>{ state.now = {job:e.target.value,route:null}; state.useful.now = null; renderNow(); });
+nj.addEventListener("change",e=>{ state.now = {job:e.target.value,route:null}; state.useful.now = null; state.clarity.now = null; renderNow(); });
 function renderNow(){
   const o = document.getElementById("nowout"); const n = state.now;
   if(!n.job){ o.classList.add("hidden"); return; }
   o.classList.remove("hidden");
-  const line = `Job needed now: ${n.job}${n.route?" -> would ask: "+ROUTES[n.route]:" -> (pick who you would ask)"}${state.useful.now?"\nUseful: "+ULAB[state.useful.now]:""}`;
+  const line = `Job needed now: ${n.job}${n.route?" -> would ask: "+ROUTES[n.route]:" -> (pick who you would ask)"}${state.clarity.now?"\nCan picture who will come and when: "+CLAB[state.clarity.now]:""}${state.useful.now?"\nUseful: "+ULAB[state.useful.now]:""}`;
   o.innerHTML = `<div class="need"><strong>Before you choose anyone, ask for:</strong>${CHECKS}
     <div class="routeq"><strong>Last step: who will you ask?</strong> <span class="skip">Tap one.</span></div>
     <div class="routes" role="group" aria-label="Who will you ask for ${esc(n.job)}">${routeBtns(n.route,'data-now="1"')}</div>
     <div class="sum" id="nowsum"></div>
     <p><button type="button" id="nowcopy" class="copy" ${n.route?"":"disabled"}>Copy my answer</button> <span id="nowcopied" class="skip">${n.route?"":"Pick who you would ask to copy."}</span></p>
+    <div id="clarity2" class="useful"></div>
     <div id="useful2" class="useful"></div></div>`;
   document.getElementById("nowsum").textContent = line;
+  clarityBox("clarity2","now",!!n.route);
   usefulBox("useful2","now");
 }
 document.getElementById("nowout").addEventListener("click",async e=>{
@@ -207,8 +220,10 @@ document.getElementById("nowout").addEventListener("click",async e=>{
     catch(_){ document.getElementById("nowcopied").textContent="Select the text above and copy it."; } }
 });
 document.addEventListener("click",e=>{
-  const b = e.target.closest("button[data-u]"); if(!b) return;
-  const mode = b.dataset.mode; state.useful[mode] = b.dataset.u; sendUseful(mode,b.dataset.u);
+  const b = e.target.closest("button[data-u],button[data-c]"); if(!b) return;
+  const mode = b.dataset.mode;
+  if(b.dataset.u) state.useful[mode] = b.dataset.u; else state.clarity[mode] = b.dataset.c;
+  sendFeedback(mode);
   if(mode==="now") renderNow(); else render();
 });
 document.getElementById("cards").addEventListener("click",e=>{

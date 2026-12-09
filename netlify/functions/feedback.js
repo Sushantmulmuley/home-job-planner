@@ -1,16 +1,21 @@
 // Anonymous usefulness tap. Stores nothing: it only writes one log line
 // (visible in Netlify function logs) with an enum answer and small counts.
 const USEFUL = ["yes", "a_bit", "no"];
+const CLARITY = ["yes", "not_yet"];
 const ROUTES = ["known", "local", "platform", "self"];
 const num = v => (Number.isInteger(v) && v >= 0 && v <= 20 ? v : 0);
 
 function clean(b) {
-  if (!b || typeof b !== "object" || !USEFUL.includes(b.useful)) return null;
+  if (!b || typeof b !== "object") return null;
+  const useful = USEFUL.includes(b.useful) ? b.useful : null;
+  const clarity = CLARITY.includes(b.clarity) ? b.clarity : null;
+  if (!useful && !clarity) return null;
   const routes = {};
   for (const r of ROUTES) routes[r] = num(b.routes && b.routes[r]);
   return {
     event: "readyhome_feedback",
-    useful: b.useful,
+    useful,
+    clarity,
     mode: b.mode === "now" ? "now" : "list",
     shown: num(b.shown),
     needed: num(b.needed),
