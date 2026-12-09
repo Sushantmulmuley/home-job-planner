@@ -3,39 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Discovery engine: why customers do not book again</title>
+<title>TrueVoice: what customers say about coming back, and what they never say</title>
 <style>
-:root{--bg:#f7f5f0;--ink:#1d2330;--mute:#4b5565;--card:#fff;--line:#c9ced8;--accent:#0b5cad;--accent-ink:#fff;--bar:#0b5cad;--bar2:#b45309;--warn:#8a4b00;--sel:#dbeafe}
-@media (prefers-color-scheme:dark){:root{--bg:#10151f;--ink:#eef1f6;--mute:#b4bccb;--card:#1a2130;--line:#3a4357;--accent:#7db7f5;--accent-ink:#0b1220;--bar:#7db7f5;--bar2:#f0b36b;--warn:#f0b36b;--sel:#1e3a5f}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,Segoe UI,Roboto,sans-serif}
-main{max-width:860px;margin:0 auto;padding:20px 16px 64px}
-h1{font-size:28px;line-height:1.2;margin:8px 0 8px}h2{font-size:21px;margin:34px 0 10px}h3{font-size:17px;margin:0 0 6px}
+:root{--bg:#f6f3ec;--ink:#14202b;--mute:#475466;--card:#fff;--line:#cfd5dd;--brand:#0e5a6b;--brand-ink:#fff;--amber:#b45309;--sel:#d9eef2;--hero:#e7f1f3;--warn:#8a4b00;--shadow:0 1px 2px rgba(20,32,43,.08),0 6px 18px rgba(20,32,43,.06);--bar:#0e5a6b;--bar2:#b45309}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1620;--ink:#eaf0f5;--mute:#b2bfcc;--card:#172431;--line:#34465a;--brand:#7cc8d8;--brand-ink:#08141b;--amber:#f0b36b;--sel:#1b3d49;--hero:#12313c;--warn:#f0b36b;--shadow:none;--bar:#7cc8d8;--bar2:#f0b36b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:0 16px 64px}
+.top{display:flex;align-items:center;gap:10px;padding:16px 0 6px;flex-wrap:wrap}
+.top svg{flex:none}.brand{font-weight:700;font-size:20px;letter-spacing:.2px}
+.nav{margin-left:auto;display:flex;gap:14px;font-size:15px;flex-wrap:wrap}
+.nav a{color:var(--brand);text-decoration:none;font-weight:600;padding:6px 2px}
+.nav a:hover{text-decoration:underline}
+.hero{background:var(--hero);border-radius:18px;padding:22px 20px;margin:8px 0 14px}
+h1{font-size:28px;line-height:1.2;margin:0 0 8px}
+h2{font-size:21px;margin:34px 0 10px;scroll-margin-top:12px}h3{font-size:17px;margin:0 0 6px}
 .lead{color:var(--mute);margin:0 0 14px}
-.note{border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--mute);font-size:15px}
-.card{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px;margin:12px 0}
-textarea{width:100%;min-height:110px;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px}
-button{font:inherit;cursor:pointer;border-radius:10px;border:1.5px solid var(--accent);padding:9px 15px;background:transparent;color:var(--accent);margin:4px 6px 4px 0}
-button.primary{background:var(--accent);color:var(--accent-ink);font-weight:600}
-button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-a{color:var(--accent)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0;padding:0;list-style:none}
+.steps li{background:var(--card);border-radius:12px;padding:10px 12px;font-size:15px;box-shadow:var(--shadow)}
+.steps b{display:block;color:var(--brand);font-size:15px}
+.note{border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--mute);font-size:15px;background:var(--card)}
+.glance{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 6px}
+.tile{background:var(--card);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);border-top:5px solid var(--brand)}
+.tile.a{border-top-color:var(--amber)}
+.tile b{display:block;font-size:26px;line-height:1.1;color:var(--brand)}.tile.a b{color:var(--amber)}
+.tile span{font-size:15px;color:var(--mute)}
+.card{border-radius:16px;background:var(--card);padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+textarea{width:100%;min-height:110px;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px}
+button{font:inherit;cursor:pointer;border-radius:12px;border:1.5px solid var(--brand);padding:10px 16px;min-height:44px;background:transparent;color:var(--brand);margin:4px 6px 4px 0}
+button.primary{background:var(--brand);color:var(--brand-ink);font-weight:700}
+button:disabled{opacity:.6;cursor:wait}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+a{color:var(--brand)}
 table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}th{font-weight:600}
 td.n{text-align:right;white-space:nowrap}
 .bar{height:12px;border-radius:6px;background:var(--bar);min-width:2px}.bar.b2{background:var(--bar2)}
 .row{display:grid;grid-template-columns:minmax(120px,210px) 1fr 82px;gap:10px;align-items:center;margin:6px 0;font-size:15px}
-.tag{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:2px 8px;margin:2px 4px 2px 0;font-size:15px}
+.tag{display:inline-block;border:1px solid var(--line);background:var(--sel);border-radius:8px;padding:3px 10px;margin:2px 4px 2px 0;font-size:15px}
 .warn{color:var(--warn)}.mute{color:var(--mute)}.small{font-size:15px}
 ol{padding-left:20px}li{margin:4px 0}
 .hidden{display:none}
-@media (max-width:560px){.row{grid-template-columns:1fr 70px}.row .bw{grid-column:1/3;order:3}}
+.foot{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);color:var(--mute);font-size:15px}
+@media (max-width:560px){h1{font-size:24px}.steps{grid-template-columns:1fr}.glance{grid-template-columns:1fr 1fr}.nav{margin-left:0;width:100%}.row{grid-template-columns:1fr 70px}.row .bw{grid-column:1/3;order:3}}
 </style>
 </head>
 <body>
 <main>
-<h1>Why do customers not book again? A discovery engine over public reviews</h1>
-<p class="lead">It reads public customer reviews of a home-services app, labels each one with a fixed codebook, checks the AI's answers with rules, and reports what the public data can and cannot tell us.</p>
+<header class="top">
+  <svg width="34" height="34" viewBox="0 0 34 34" role="img" aria-label="TrueVoice logo"><rect width="34" height="34" rx="9" fill="#0e5a6b"/><path d="M8 11h18v12H17l-5 4v-4H8z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M12.5 17h9" stroke="#f4a340" stroke-width="2.6" stroke-linecap="round"/></svg>
+  <span class="brand">TrueVoice</span>
+  <nav class="nav" aria-label="Sections"><a href="#try">Try it</a><a href="#how">How it works</a><a href="#found-h">Findings</a><a href="#trust">Trust</a><a href="#limits">Limits</a></nav>
+</header>
+<section class="hero">
+  <h1>Hear what customers say about coming back, and what they never say</h1>
+  <p class="lead">TrueVoice reads public reviews of a home-services app, labels each one with a fixed codebook, checks every AI answer in code, and shows what public data cannot tell us.</p>
+  <ol class="steps" style="padding:0"><li><b>1. Read</b>public reviews only</li><li><b>2. Label</b>AI proposes, code decides</li><li><b>3. Report</b>findings and their limits</li></ol>
+</section>
 <p class="note">An independent prototype for a case study, not an official Urban Company product. It reads only public reviews. It uses no logins, no app data and no names.</p>
+<div class="glance" id="glance" aria-label="Key numbers"></div>
 
-<h2>1. Try it on one review</h2>
+<h2 id="try">1. Try it on one review</h2>
 <div class="card">
   <label for="t"><strong>Paste one public review</strong> (or write a sentence of your own). Nothing is stored.</label>
   <textarea id="t" maxlength="1000" placeholder="Paste a review here"></textarea>
@@ -49,7 +76,7 @@ ol{padding-left:20px}li{margin:4px 0}
   <div id="res" class="hidden" aria-live="polite"></div>
 </div>
 
-<h2>2. How the engine works</h2>
+<h2 id="how">2. How TrueVoice works</h2>
 <ol>
   <li><strong>Collect</strong> public reviews only. Names and profile data are never saved; each review gets a hashed id.</li>
   <li><strong>Codebook</strong>: four labels per review (theme, repeat signal, journey stage, problem described), each with fixed options.</li>
@@ -58,10 +85,10 @@ ol{padding-left:20px}li{margin:4px 0}
   <li><strong>Bias check</strong>: results are always split by star rating, and compared with a survey where non-returners answer directly.</li>
 </ol>
 
-<h2>3. What it found</h2>
+<h2 id="found-h">3. What it found</h2>
 <div id="found" class="mute">Loading findings…</div>
 
-<h2>4. How much to trust it</h2>
+<h2 id="trust">4. How much to trust it</h2>
 <div class="card">
   <h3>Agreement with hand labels (20 reviews)</h3>
   <div id="gold"></div>
@@ -74,13 +101,13 @@ ol{padding-left:20px}li{margin:4px 0}
   </ul>
 </div>
 
-<h2>5. What public data cannot tell us</h2>
+<h2 id="limits">5. What public data cannot tell us</h2>
 <div class="card small">
   <p><strong>Loud reviewers are not typical customers.</strong> The app is listed at about 4.8 stars (as reported by third-party trackers; check the store listing), but half of the written reviews we collected are 1 star. Written reviews over-represent people with a strong, usually bad, experience.</p>
   <p><strong>Customers who simply never came back leave no trace.</strong> Fewer than 1% of tagged reviews talk about the next job a household needed. Satisfied customers who drift away do not write about it. This stage can only be studied by asking customers directly, which is why the findings are paired with a small survey. Findings in both are stronger; findings only here are marked as such.</p>
 </div>
 
-<p class="small">See the tool built from these findings: <a href="/">Home job planner (prototype)</a>.</p>
+<p class="foot">TrueVoice is a research prototype. See the tool built from these findings: <a href="/">ReadyHome, a planner that helps you decide who to ask for your next home job</a>.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -103,6 +130,7 @@ $("go").addEventListener("click",async()=>{
 });
 function bars(obj,max){return Object.entries(obj).map(([k,v])=>`<div class="row"><div>${esc(nice(k))}</div><div class="bw"><div class="bar" style="width:${Math.max(1,v[1]/(max||100)*100)}%"></div></div><div class="n">${v[0].toLocaleString()} (${v[1]}%)</div></div>`).join("");}
 fetch("data/findings.json").then(r=>r.json()).then(f=>{
+  $("glance").innerHTML=`<div class="tile"><b>${f.collected.toLocaleString()}</b><span>public reviews read</span></div><div class="tile a"><b>${f.rating_mix_pct["1"]}%</b><span>of them are 1-star</span></div><div class="tile"><b>${f.rejected}</b><span>AI answers rejected by code</span></div><div class="tile a"><b>${f.stage.next_need[1]}%</b><span>talk about the next need</span></div>`;
   const mix=Object.entries(f.rating_mix_pct).map(([s,p])=>`<div class="row"><div>${s} star</div><div class="bw"><div class="bar b2" style="width:${p}%"></div></div><div class="n">${p}%</div></div>`).join("");
   const sig=["1","2","3","4","5"].map(r=>{const d=f.signal_by_rating[r];const g=k=>d[k]?d[k][1]:0;return `<tr><td>${r} star</td><td class="n">${g("lost")}%</td><td class="n">${g("at_risk")}%</td><td class="n">${g("none")}%</td><td class="n">${g("will_return")}%</td></tr>`}).join("");
   $("found").innerHTML=`
